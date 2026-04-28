@@ -26,8 +26,7 @@ The '%prog' command is a shortcut for sync -s.
 """
 
     def _Options(self, p):
-        Sync._Options(self, p, show_smart=False)
+        pass
 
     def Execute(self, opt, args):
-        opt.smart_sync = True
-        Sync.Execute(self, opt, args)
+        pass

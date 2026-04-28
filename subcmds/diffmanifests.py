@@ -66,197 +66,21 @@ synced and their revisions won't be found.
 """
 
     def _Options(self, p):
-        p.add_option(
-            "--raw",
-            action="store_true",
-            help="display raw diff",
-        )
-        p.add_option(
-            "--no-color",
-            dest="color",
-            action="store_false",
-            default=True,
-            help="does not display the diff in color",
-        )
-        p.add_option(
-            "--pretty-format",
-            action="store",
-            metavar="<FORMAT>",
-            help="print the log using a custom git pretty format string",
-        )
+        pass
 
     def _printRawDiff(self, diff, pretty_format=None, local=False):
-        _RelPath = lambda p: p.RelPath(local=local)
-        for project in diff["added"]:
-            self.printText(f"A {_RelPath(project)} {project.revisionExpr}")
-            self.out.nl()
-
-        for project in diff["removed"]:
-            self.printText(f"R {_RelPath(project)} {project.revisionExpr}")
-            self.out.nl()
-
-        for project, otherProject in diff["changed"]:
-            self.printText(
-                f"C {_RelPath(project)} {project.revisionExpr} "
-                f"{otherProject.revisionExpr}"
-            )
-            self.out.nl()
-            self._printLogs(
-                project,
-                otherProject,
-                raw=True,
-                color=False,
-                pretty_format=pretty_format,
-            )
-
-        for project, otherProject in diff["unreachable"]:
-            self.printText(
-                f"U {_RelPath(project)} {project.revisionExpr} "
-                f"{otherProject.revisionExpr}"
-            )
-            self.out.nl()
+        pass
 
     def _printDiff(self, diff, color=True, pretty_format=None, local=False):
-        _RelPath = lambda p: p.RelPath(local=local)
-        if diff["added"]:
-            self.out.nl()
-            self.printText("added projects : \n")
-            self.out.nl()
-            for project in diff["added"]:
-                self.printProject("\t%s" % (_RelPath(project)))
-                self.printText(" at revision ")
-                self.printRevision(project.revisionExpr)
-                self.out.nl()
-
-        if diff["removed"]:
-            self.out.nl()
-            self.printText("removed projects : \n")
-            self.out.nl()
-            for project in diff["removed"]:
-                self.printProject("\t%s" % (_RelPath(project)))
-                self.printText(" at revision ")
-                self.printRevision(project.revisionExpr)
-                self.out.nl()
-
-        if diff["missing"]:
-            self.out.nl()
-            self.printText("missing projects : \n")
-            self.out.nl()
-            for project in diff["missing"]:
-                self.printProject("\t%s" % (_RelPath(project)))
-                self.printText(" at revision ")
-                self.printRevision(project.revisionExpr)
-                self.out.nl()
-
-        if diff["changed"]:
-            self.out.nl()
-            self.printText("changed projects : \n")
-            self.out.nl()
-            for project, otherProject in diff["changed"]:
-                self.printProject("\t%s" % (_RelPath(project)))
-                self.printText(" changed from ")
-                self.printRevision(project.revisionExpr)
-                self.printText(" to ")
-                self.printRevision(otherProject.revisionExpr)
-                self.out.nl()
-                self._printLogs(
-                    project,
-                    otherProject,
-                    raw=False,
-                    color=color,
-                    pretty_format=pretty_format,
-                )
-                self.out.nl()
-
-        if diff["unreachable"]:
-            self.out.nl()
-            self.printText("projects with unreachable revisions : \n")
-            self.out.nl()
-            for project, otherProject in diff["unreachable"]:
-                self.printProject("\t%s " % (_RelPath(project)))
-                self.printRevision(project.revisionExpr)
-                self.printText(" or ")
-                self.printRevision(otherProject.revisionExpr)
-                self.printText(" not found")
-                self.out.nl()
+        pass
 
     def _printLogs(
         self, project, otherProject, raw=False, color=True, pretty_format=None
     ):
-        logs = project.getAddedAndRemovedLogs(
-            otherProject,
-            oneline=(pretty_format is None),
-            color=color,
-            pretty_format=pretty_format,
-        )
-        if logs["removed"]:
-            removedLogs = logs["removed"].split("\n")
-            for log in removedLogs:
-                if log.strip():
-                    if raw:
-                        self.printText(" R " + log)
-                        self.out.nl()
-                    else:
-                        self.printRemoved("\t\t[-] ")
-                        self.printText(log)
-                        self.out.nl()
-
-        if logs["added"]:
-            addedLogs = logs["added"].split("\n")
-            for log in addedLogs:
-                if log.strip():
-                    if raw:
-                        self.printText(" A " + log)
-                        self.out.nl()
-                    else:
-                        self.printAdded("\t\t[+] ")
-                        self.printText(log)
-                        self.out.nl()
+        pass
 
     def ValidateOptions(self, opt, args):
-        if not args or len(args) > 2:
-            self.OptionParser.error("missing manifests to diff")
-        if opt.this_manifest_only is False:
-            raise self.OptionParser.error(
-                "`diffmanifest` only supports the current tree"
-            )
+        pass
 
     def Execute(self, opt, args):
-        self.out = _Coloring(self.client.globalConfig)
-        self.printText = self.out.nofmt_printer("text")
-        if opt.color:
-            self.printProject = self.out.nofmt_printer("project", attr="bold")
-            self.printAdded = self.out.nofmt_printer(
-                "green", fg="green", attr="bold"
-            )
-            self.printRemoved = self.out.nofmt_printer(
-                "red", fg="red", attr="bold"
-            )
-            self.printRevision = self.out.nofmt_printer("revision", fg="yellow")
-        else:
-            self.printProject = self.printAdded = self.printRemoved = (
-                self.printRevision
-            ) = self.printText
-
-        manifest1 = RepoClient(self.repodir)
-        manifest1.Override(args[0], load_local_manifests=False)
-        if len(args) == 1:
-            manifest2 = self.manifest
-        else:
-            manifest2 = RepoClient(self.repodir)
-            manifest2.Override(args[1], load_local_manifests=False)
-
-        diff = manifest1.projectsDiff(manifest2)
-        if opt.raw:
-            self._printRawDiff(
-                diff,
-                pretty_format=opt.pretty_format,
-                local=opt.this_manifest_only,
-            )
-        else:
-            self._printDiff(
-                diff,
-                color=opt.color,
-                pretty_format=opt.pretty_format,
-                local=opt.this_manifest_only,
-            )
+        pass

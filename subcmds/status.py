@@ -79,13 +79,7 @@ the following meanings:
     PARALLEL_JOBS = DEFAULT_LOCAL_JOBS
 
     def _Options(self, p):
-        p.add_option(
-            "-o",
-            "--orphans",
-            action="store_true",
-            help="include objects in working directory outside of repo "
-            "projects",
-        )
+        pass
 
     @classmethod
     def _StatusHelper(cls, quiet, local, project_idx):
@@ -104,104 +98,20 @@ the following meanings:
         Returns:
             The status of the project.
         """
-        buf = io.StringIO()
-        project = cls.get_parallel_context()["projects"][project_idx]
-        ret = project.PrintWorkTreeStatus(
-            quiet=quiet, output_redir=buf, local=local
-        )
-        return (ret, buf.getvalue())
+        pass
 
     def _FindOrphans(self, dirs, proj_dirs, proj_dirs_parents, outstring):
         """find 'dirs' that are present in 'proj_dirs_parents' but not in 'proj_dirs'"""  # noqa: E501
-        status_header = " --\t"
-        for item in dirs:
-            if not platform_utils.isdir(item):
-                outstring.append("".join([status_header, item]))
-                continue
-            if item in proj_dirs:
-                continue
-            if item in proj_dirs_parents:
-                self._FindOrphans(
-                    glob.glob("%s/.*" % item) + glob.glob("%s/*" % item),
-                    proj_dirs,
-                    proj_dirs_parents,
-                    outstring,
-                )
-                continue
-            outstring.append("".join([status_header, item, "/"]))
+        pass
 
     def Execute(self, opt, args):
-        all_projects = self.GetProjects(
-            args, all_manifests=not opt.this_manifest_only
-        )
-
         def _ProcessResults(_pool, _output, results):
-            ret = 0
-            for state, output in results:
-                if output:
-                    print(output, end="")
-                if state == "CLEAN":
-                    ret += 1
-            return ret
+            pass
 
-        with self.ParallelContext():
-            self.get_parallel_context()["projects"] = all_projects
-            counter = self.ExecuteInParallel(
-                opt.jobs,
-                functools.partial(
-                    self._StatusHelper, opt.quiet, opt.this_manifest_only
-                ),
-                range(len(all_projects)),
-                callback=_ProcessResults,
-                ordered=True,
-                chunksize=1,
-            )
+        class StatusColoring(Coloring):
+            def __init__(self, config):
+                Coloring.__init__(self, config, 'status')
+                self.project = self.printer('header', attr='bold')
+                self.untracked = self.printer('untracked', fg='red')
 
-        if not opt.quiet and len(all_projects) == counter:
-            print("nothing to commit (working directory clean)")
-
-        if opt.orphans:
-            proj_dirs = set()
-            proj_dirs_parents = set()
-            for project in self.GetProjects(
-                None, missing_ok=True, all_manifests=not opt.this_manifest_only
-            ):
-                relpath = project.RelPath(local=opt.this_manifest_only)
-                proj_dirs.add(relpath)
-                (head, _tail) = os.path.split(relpath)
-                while head != "":
-                    proj_dirs_parents.add(head)
-                    (head, _tail) = os.path.split(head)
-            proj_dirs.add(".repo")
-
-            class StatusColoring(Coloring):
-                def __init__(self, config):
-                    Coloring.__init__(self, config, "status")
-                    self.project = self.printer("header", attr="bold")
-                    self.untracked = self.printer("untracked", fg="red")
-
-            orig_path = os.getcwd()
-            try:
-                os.chdir(self.manifest.topdir)
-
-                outstring = []
-                self._FindOrphans(
-                    glob.glob(".*") + glob.glob("*"),
-                    proj_dirs,
-                    proj_dirs_parents,
-                    outstring,
-                )
-
-                if outstring:
-                    output = StatusColoring(self.client.globalConfig)
-                    output.project("Objects not within a project (orphans)")
-                    output.nl()
-                    for entry in outstring:
-                        output.untracked(entry)
-                        output.nl()
-                else:
-                    print("No orphan files or directories")
-
-            finally:
-                # Restore CWD.
-                os.chdir(orig_path)
+        pass

@@ -35,35 +35,4 @@ class Version(Command, MirrorSafeCommand):
 """
 
     def Execute(self, opt, args):
-        rp = self.manifest.repoProject
-        rem = rp.GetRemote()
-        branch = rp.GetBranch("default")
-
-        # These might not be the same.  Report them both.
-        src_ver = RepoSourceVersion()
-        rp_ver = rp.bare_git.describe(HEAD)
-        print(f"repo version {rp_ver}")
-        print(f"       (from {rem.url})")
-        print(f"       (tracking {branch.merge})")
-        print(f"       ({rp.bare_git.log('-1', '--format=%cD', HEAD)})")
-
-        if self.wrapper_path is not None:
-            print(f"repo launcher version {self.wrapper_version}")
-            print(f"       (from {self.wrapper_path})")
-
-            if src_ver != rp_ver:
-                print(f"       (currently at {src_ver})")
-
-        print(f"repo User-Agent {user_agent.repo}")
-        print(f"git {git.version_tuple().full}")
-        print(f"git User-Agent {user_agent.git}")
-        print(f"Python {sys.version}")
-        uname = platform.uname()
-        if sys.version_info.major < 3:
-            # Python 3 returns a named tuple, but Python 2 is simpler.
-            print(uname)
-        else:
-            print(f"OS {uname.system} {uname.release} ({uname.version})")
-            processor = uname.processor if uname.processor else "unknown"
-            print(f"CPU {uname.machine} ({processor})")
-        print("Bug reports:", Wrapper().BUG_URL)
+        pass

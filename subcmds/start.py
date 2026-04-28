@@ -49,109 +49,18 @@ revision specified in the manifest.
     PARALLEL_JOBS = DEFAULT_LOCAL_JOBS
 
     def _Options(self, p):
-        p.add_option(
-            "--all",
-            action="store_true",
-            help="begin branch in all projects",
-        )
-        p.add_option(
-            "-r",
-            "--rev",
-            "--revision",
-            dest="revision",
-            help="point branch at this revision instead of upstream",
-        )
-        p.add_option(
-            "--head",
-            "--HEAD",
-            dest="revision",
-            action="store_const",
-            const="HEAD",
-            help="abbreviation for --rev HEAD",
-        )
+        pass
 
     def ValidateOptions(self, opt, args):
-        if not args:
-            self.Usage()
-
-        nb = args[0]
-        if not git.check_ref_format("heads/%s" % nb):
-            self.OptionParser.error("'%s' is not a valid name" % nb)
+        pass
 
     @classmethod
     def _ExecuteOne(cls, revision, nb, default_revisionExpr, project_idx):
         """Start one project."""
-        # If the current revision is immutable, such as a SHA1, a tag or
-        # a change, then we can't push back to it. Substitute with
-        # dest_branch, if defined; or with manifest default revision instead.
-        branch_merge = ""
-        error = None
-        project = cls.get_parallel_context()["projects"][project_idx]
-        if IsImmutable(project.revisionExpr):
-            if project.dest_branch:
-                branch_merge = project.dest_branch
-            else:
-                branch_merge = default_revisionExpr
-
-        try:
-            project.StartBranch(
-                nb, branch_merge=branch_merge, revision=revision
-            )
-        except Exception as e:
-            logger.error("error: unable to checkout %s: %s", project.name, e)
-            error = e
-        return ExecuteOneResult(project_idx, error)
+        pass
 
     def Execute(self, opt, args):
-        nb = args[0]
-        err_projects = []
-        err = []
-        projects = []
-        if not opt.all:
-            projects = args[1:]
-            if len(projects) < 1:
-                projects = ["."]  # start it in the local project by default
-
-        all_projects = self.GetProjects(
-            projects,
-            all_manifests=not opt.this_manifest_only,
-        )
-
         def _ProcessResults(_pool, pm, results):
-            for result in results:
-                if result.error:
-                    project = all_projects[result.project_idx]
-                    err_projects.append(project)
-                    err.append(result.error)
-                pm.update(msg="")
+            pass
 
-        with self.ParallelContext():
-            self.get_parallel_context()["projects"] = all_projects
-            self.ExecuteInParallel(
-                opt.jobs,
-                functools.partial(
-                    self._ExecuteOne,
-                    opt.revision,
-                    nb,
-                    self.manifest.default.revisionExpr,
-                ),
-                range(len(all_projects)),
-                callback=_ProcessResults,
-                output=Progress(
-                    f"Starting {nb}", len(all_projects), quiet=opt.quiet
-                ),
-                chunksize=1,
-            )
-
-        if err_projects:
-            for p in err_projects:
-                logger.error(
-                    "error: %s/: cannot start %s",
-                    p.RelPath(local=opt.this_manifest_only),
-                    nb,
-                )
-            msg_fmt = "cannot start %d project(s)"
-            self.git_event_log.ErrorEvent(
-                msg_fmt % (len(err_projects)), msg_fmt
-            )
-            raise StartError(aggregate_errors=err)
+        pass

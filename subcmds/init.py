@@ -95,40 +95,10 @@ to update the working directory files.
         """Disable due to re-use of Wrapper()."""
 
     def _Options(self, p):
-        Wrapper().InitParser(p)
-        m = p.add_option_group("Multi-manifest")
-        m.add_option(
-            "--outer-manifest",
-            action="store_true",
-            default=True,
-            help="operate starting at the outermost manifest",
-        )
-        m.add_option(
-            "--no-outer-manifest",
-            dest="outer_manifest",
-            action="store_false",
-            help="do not operate on outer manifests",
-        )
-        m.add_option(
-            "--this-manifest-only",
-            action="store_true",
-            default=None,
-            help="only operate on this (sub)manifest",
-        )
-        m.add_option(
-            "--no-this-manifest-only",
-            "--all-manifests",
-            dest="this_manifest_only",
-            action="store_false",
-            help="operate on this manifest and its submanifests",
-        )
+        pass
 
     def _RegisteredEnvironmentOptions(self):
-        return {
-            "REPO_MANIFEST_URL": "manifest_url",
-            "REPO_MIRROR_LOCATION": "reference",
-            "REPO_GIT_LFS": "git_lfs",
-        }
+        pass
 
     def _SyncManifest(self, opt):
         """Call manifestProject.Sync with arguments from opt.
@@ -136,276 +106,33 @@ to update the working directory files.
         Args:
             opt: options from optparse.
         """
-        # Normally this value is set when instantiating the project, but the
-        # manifest project is special and is created when instantiating the
-        # manifest which happens before we parse options.
-        self.manifest.manifestProject.clone_depth = opt.manifest_depth
-        self.manifest.manifestProject.upstream = opt.manifest_upstream_branch
-        clone_filter_for_depth = (
-            "blob:none" if (_REPO_ALLOW_SHALLOW == "0") else None
-        )
-        if not self.manifest.manifestProject.Sync(
-            manifest_url=opt.manifest_url,
-            manifest_branch=opt.manifest_branch,
-            standalone_manifest=opt.standalone_manifest,
-            groups=opt.groups,
-            platform=opt.platform,
-            mirror=opt.mirror,
-            dissociate=opt.dissociate,
-            reference=opt.reference,
-            worktree=opt.worktree,
-            submodules=opt.submodules,
-            archive=opt.archive,
-            partial_clone=opt.partial_clone,
-            clone_filter=opt.clone_filter,
-            partial_clone_exclude=opt.partial_clone_exclude,
-            clone_filter_for_depth=clone_filter_for_depth,
-            clone_bundle=opt.clone_bundle,
-            git_lfs=opt.git_lfs,
-            use_superproject=opt.use_superproject,
-            verbose=opt.verbose,
-            current_branch_only=opt.current_branch_only,
-            tags=opt.tags,
-            depth=opt.depth,
-            git_event_log=self.git_event_log,
-            manifest_name=opt.manifest_name,
-        ):
-            manifest_name = opt.manifest_name
-            raise UpdateManifestError(
-                f"Unable to sync manifest {manifest_name}"
-            )
+        pass
 
     def _Prompt(self, prompt, value):
-        print("%-10s [%s]: " % (prompt, value), end="", flush=True)
-        a = sys.stdin.readline().strip()
-        if a == "":
-            return value
-        return a
+        pass
 
     def _ShouldConfigureUser(self, opt, existing_checkout):
-        gc = self.client.globalConfig
-        mp = self.manifest.manifestProject
-
-        # If we don't have local settings, get from global.
-        if not mp.config.Has("user.name") or not mp.config.Has("user.email"):
-            if not gc.Has("user.name") or not gc.Has("user.email"):
-                return True
-
-            mp.config.SetString("user.name", gc.GetString("user.name"))
-            mp.config.SetString("user.email", gc.GetString("user.email"))
-
-        if not opt.quiet and not existing_checkout or opt.verbose:
-            print()
-            print(
-                "Your identity is: %s <%s>"
-                % (
-                    mp.config.GetString("user.name"),
-                    mp.config.GetString("user.email"),
-                )
-            )
-            print(
-                "If you want to change this, please re-run 'repo init' with "
-                "--config-name"
-            )
-        return False
+        pass
 
     def _ConfigureUser(self, opt):
-        mp = self.manifest.manifestProject
-
-        while True:
-            if not opt.quiet:
-                print()
-            name = self._Prompt("Your Name", mp.UserName)
-            email = self._Prompt("Your Email", mp.UserEmail)
-
-            if not opt.quiet:
-                print()
-            print(f"Your identity is: {name} <{email}>")
-            print("is this correct [y/N]? ", end="", flush=True)
-            a = sys.stdin.readline().strip().lower()
-            if a in ("yes", "y", "t", "true"):
-                break
-
-        if name != mp.UserName:
-            mp.config.SetString("user.name", name)
-        if email != mp.UserEmail:
-            mp.config.SetString("user.email", email)
+        pass
 
     def _HasColorSet(self, gc):
-        for n in ["ui", "diff", "status"]:
-            if gc.Has("color.%s" % n):
-                return True
-        return False
+        pass
 
     def _ConfigureColor(self):
-        gc = self.client.globalConfig
-        if self._HasColorSet(gc):
-            return
-
         class _Test(Coloring):
             def __init__(self):
-                Coloring.__init__(self, gc, "test color display")
+                Coloring.__init__(self, gc, 'test color display')
                 self._on = True
 
-        out = _Test()
-
-        print()
-        print("Testing colorized output (for 'repo diff', 'repo status'):")
-
-        for c in ["black", "red", "green", "yellow", "blue", "magenta", "cyan"]:
-            out.write(" ")
-            out.printer(fg=c)(" %-6s ", c)
-        out.write(" ")
-        out.printer(fg="white", bg="black")(" %s " % "white")
-        out.nl()
-
-        for c in ["bold", "dim", "ul", "reverse"]:
-            out.write(" ")
-            out.printer(fg="black", attr=c)(" %-6s ", c)
-        out.nl()
-
-        print(
-            "Enable color display in this user account (y/N)? ",
-            end="",
-            flush=True,
-        )
-        a = sys.stdin.readline().strip().lower()
-        if a in ("y", "yes", "t", "true", "on"):
-            gc.SetString("color.ui", "auto")
+        pass
 
     def _DisplayResult(self):
-        if self.manifest.IsMirror:
-            init_type = "mirror "
-        else:
-            init_type = ""
-
-        print()
-        print(
-            "repo %shas been initialized in %s"
-            % (init_type, self.manifest.topdir)
-        )
-
-        current_dir = os.getcwd()
-        if current_dir != self.manifest.topdir:
-            print(
-                "If this is not the directory in which you want to initialize "
-                "repo, please run:"
-            )
-            print("   rm -r %s" % os.path.join(self.manifest.topdir, ".repo"))
-            print("and try again.")
+        pass
 
     def ValidateOptions(self, opt, args):
-        if opt.reference:
-            opt.reference = os.path.expanduser(opt.reference)
-
-        # Check this here, else manifest will be tagged "not new" and init won't
-        # be possible anymore without removing the .repo/manifests directory.
-        if opt.mirror:
-            if opt.archive:
-                self.OptionParser.error(
-                    "--mirror and --archive cannot be used " "together."
-                )
-            if opt.use_superproject is not None:
-                self.OptionParser.error(
-                    "--mirror and --use-superproject cannot be "
-                    "used together."
-                )
-        if opt.archive and opt.use_superproject is not None:
-            self.OptionParser.error(
-                "--archive and --use-superproject cannot be used " "together."
-            )
-
-        if opt.standalone_manifest and (
-            opt.manifest_branch or opt.manifest_name != "default.xml"
-        ):
-            self.OptionParser.error(
-                "--manifest-branch and --manifest-name cannot"
-                " be used with --standalone-manifest."
-            )
-
-        if opt.manifest_upstream_branch and opt.manifest_branch is None:
-            self.OptionParser.error(
-                "--manifest-upstream-branch cannot be used without "
-                "--manifest-branch."
-            )
-
-        if args:
-            if opt.manifest_url:
-                self.OptionParser.error(
-                    "--manifest-url option and URL argument both specified: "
-                    "only use one to select the manifest URL."
-                )
-
-            opt.manifest_url = args.pop(0)
-
-            if args:
-                self.OptionParser.error("too many arguments to init")
+        pass
 
     def Execute(self, opt, args):
-        wrapper = Wrapper()
-
-        reqs = wrapper.Requirements.from_dir(WrapperDir())
-        git_require(reqs.get_hard_ver("git"), fail=True)
-        min_git_version_soft = reqs.get_soft_ver("git")
-        if not git_require(min_git_version_soft):
-            logger.warning(
-                "repo: warning: git-%s+ will soon be required; "
-                "please upgrade your version of git to maintain "
-                "support.",
-                ".".join(str(x) for x in min_git_version_soft),
-            )
-
-        rp = self.manifest.repoProject
-
-        # Handle new --repo-url requests.
-        if opt.repo_url:
-            remote = rp.GetRemote("origin")
-            remote.url = opt.repo_url
-            remote.Save()
-
-        # Handle new --repo-rev requests.
-        if opt.repo_rev:
-            try:
-                remote_ref, rev = wrapper.check_repo_rev(
-                    rp.worktree,
-                    opt.repo_rev,
-                    repo_verify=opt.repo_verify,
-                    quiet=opt.quiet,
-                )
-            except wrapper.CloneFailure as e:
-                err_msg = "fatal: double check your --repo-rev setting."
-                logger.error(err_msg)
-                self.git_event_log.ErrorEvent(err_msg)
-                raise RepoUnhandledExceptionError(e)
-
-            branch = rp.GetBranch("default")
-            branch.merge = remote_ref
-            rp.work_git.reset("--hard", rev)
-            branch.Save()
-
-        if opt.worktree:
-            # Older versions of git supported worktree, but had dangerous gc
-            # bugs.
-            git_require((2, 15, 0), fail=True, msg="git gc worktree corruption")
-
-        # Provide a short notice that we're reinitializing an existing checkout.
-        # Sometimes developers might not realize that they're in one, or that
-        # repo doesn't do nested checkouts.
-        existing_checkout = self.manifest.manifestProject.Exists
-        if not opt.quiet and existing_checkout:
-            print(
-                "repo: reusing existing repo client checkout in",
-                self.manifest.topdir,
-            )
-
-        self._SyncManifest(opt)
-
-        if os.isatty(0) and os.isatty(1) and not self.manifest.IsMirror:
-            if opt.config_name or self._ShouldConfigureUser(
-                opt, existing_checkout
-            ):
-                self._ConfigureUser(opt)
-            self._ConfigureColor()
-
-        if not opt.quiet:
-            self._DisplayResult()
+        pass

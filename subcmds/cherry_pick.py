@@ -38,108 +38,19 @@ change id will be added.
 """
 
     def ValidateOptions(self, opt, args):
-        if len(args) != 1:
-            self.Usage()
+        pass
 
     def Execute(self, opt, args):
-        reference = args[0]
-
-        p = GitCommand(
-            None,
-            ["rev-parse", "--verify", reference],
-            capture_stdout=True,
-            capture_stderr=True,
-            verify_command=True,
-        )
-        try:
-            p.Wait()
-        except GitError:
-            logger.error(p.stderr)
-            raise
-
-        sha1 = p.stdout.strip()
-
-        p = GitCommand(
-            None,
-            ["cat-file", "commit", sha1],
-            capture_stdout=True,
-            verify_command=True,
-        )
-
-        try:
-            p.Wait()
-        except GitError:
-            logger.error("error: Failed to retrieve old commit message")
-            raise
-
-        old_msg = self._StripHeader(p.stdout)
-
-        p = GitCommand(
-            None,
-            ["cherry-pick", sha1],
-            capture_stdout=True,
-            capture_stderr=True,
-            verify_command=True,
-        )
-
-        try:
-            p.Wait()
-        except GitError as e:
-            logger.error(e)
-            logger.warning(
-                "NOTE: When committing (please see above) and editing the "
-                "commit message, please remove the old Change-Id-line and "
-                "add:\n%s",
-                self._GetReference(sha1),
-            )
-            raise
-
-        if p.stdout:
-            print(p.stdout.strip(), file=sys.stdout)
-        if p.stderr:
-            print(p.stderr.strip(), file=sys.stderr)
-
-        # The cherry-pick was applied correctly. We just need to edit
-        # the commit message.
-        new_msg = self._Reformat(old_msg, sha1)
-
-        p = GitCommand(
-            None,
-            ["commit", "--amend", "-F", "-"],
-            input=new_msg,
-            capture_stdout=True,
-            capture_stderr=True,
-            verify_command=True,
-        )
-        try:
-            p.Wait()
-        except GitError:
-            logger.error("error: Failed to update commit message")
-            raise
+        pass
 
     def _IsChangeId(self, line):
-        return CHANGE_ID_RE.match(line)
+        pass
 
     def _GetReference(self, sha1):
-        return "(cherry picked from commit %s)" % sha1
+        pass
 
     def _StripHeader(self, commit_msg):
-        lines = commit_msg.splitlines()
-        return "\n".join(lines[lines.index("") + 1 :])
+        pass
 
     def _Reformat(self, old_msg, sha1):
-        new_msg = []
-
-        for line in old_msg.splitlines():
-            if not self._IsChangeId(line):
-                new_msg.append(line)
-
-        # Add a blank line between the message and the change id/reference.
-        try:
-            if new_msg[-1].strip() != "":
-                new_msg.append("")
-        except IndexError:
-            pass
-
-        new_msg.append(self._GetReference(sha1))
-        return "\n".join(new_msg)
+        pass

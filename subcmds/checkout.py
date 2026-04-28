@@ -58,57 +58,15 @@ The command is equivalent to:
     PARALLEL_JOBS = DEFAULT_LOCAL_JOBS
 
     def ValidateOptions(self, opt, args):
-        if not args:
-            self.Usage()
+        pass
 
     @classmethod
     def _ExecuteOne(cls, nb, project_idx):
         """Checkout one project."""
-        error = None
-        result = None
-        project = cls.get_parallel_context()["projects"][project_idx]
-        try:
-            result = project.CheckoutBranch(nb)
-        except GitError as e:
-            error = e
-        return CheckoutBranchResult(result, project_idx, error)
+        pass
 
     def Execute(self, opt, args):
-        nb = args[0]
-        err = []
-        err_projects = []
-        success = []
-        all_projects = self.GetProjects(
-            args[1:], all_manifests=not opt.this_manifest_only
-        )
-
         def _ProcessResults(_pool, pm, results):
-            for result in results:
-                project = all_projects[result.project_idx]
-                if result.error is not None:
-                    err.append(result.error)
-                    err_projects.append(project)
-                elif result.result:
-                    success.append(project)
-                pm.update(msg="")
+            pass
 
-        with self.ParallelContext():
-            self.get_parallel_context()["projects"] = all_projects
-            self.ExecuteInParallel(
-                opt.jobs,
-                functools.partial(self._ExecuteOne, nb),
-                range(len(all_projects)),
-                callback=_ProcessResults,
-                output=Progress(
-                    f"Checkout {nb}", len(all_projects), quiet=opt.quiet
-                ),
-            )
-
-        if err_projects:
-            for p in err_projects:
-                logger.error("error: %s/: cannot checkout %s", p.relpath, nb)
-            raise CheckoutCommandError(aggregate_errors=err)
-        elif not success:
-            msg = f"error: no project has branch {nb}"
-            logger.error(msg)
-            raise MissingBranchError(msg)
+        pass

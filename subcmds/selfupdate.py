@@ -44,32 +44,7 @@ need to be performed by an end-user.
 """
 
     def _Options(self, p):
-        g = p.add_option_group("repo Version options")
-        g.add_option(
-            "--no-repo-verify",
-            dest="repo_verify",
-            default=True,
-            action="store_false",
-            help="do not verify repo source code",
-        )
-        g.add_option(
-            "--repo-upgraded",
-            action="store_true",
-            help=optparse.SUPPRESS_HELP,
-        )
+        pass
 
     def Execute(self, opt, args):
-        rp = self.manifest.repoProject
-        rp.PreSync()
-
-        if opt.repo_upgraded:
-            _PostRepoUpgrade(self.manifest)
-
-        else:
-            result = rp.Sync_NetworkHalf()
-            if result.error:
-                logger.error("error: can't update repo")
-                raise SelfupdateError(aggregate_errors=[result.error])
-
-            rp.bare_git.gc("--auto")
-            _PostRepoFetch(rp, repo_verify=opt.repo_verify, verbose=True)
+        pass
